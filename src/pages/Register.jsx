@@ -6,6 +6,8 @@ import {
   StyleSheet,
   Pressable,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import Input from '../components/Input';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,16 +19,32 @@ import { api } from '../api/axios';
 import { storeData } from '../store';
 import { enums } from '../constants';
 import ProfileIcon from '../assets/icons/ProfileIcon';
+import Select from '../components/Select';
+import CheckBox from '../components/CheckBox';
 
-const Login = () => {
+const roles = [
+  {
+    value: 'CUSTOMER',
+    label: 'Покупатель',
+  },
+  {
+    value: 'SELLER',
+    label: 'Продавец',
+  },
+];
+
+const Register = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [role, setRole] = useState(null);
   const [errors, setErrors] = useState({
     name: false,
     email: false,
     password: false,
   });
+
+  const [loading, setLoading] = useState(false);
 
   const [touched, setTouched] = useState({
     name: false,
@@ -45,9 +63,11 @@ const Login = () => {
     setErrors(prev => ({ ...prev, name: name.length === 0 }));
     setErrors(prev => ({ ...prev, password: password.length < 4 }));
     setErrors(prev => ({ ...prev, email: !validateEmail(email) }));
-  }, [password, email]);
+  }, [name, password, email]);
 
-  const onLogin = async () => {
+  const onRegister = async () => {
+    setLoading(true);
+
     await api
       .post('/users/register', { name, email, password })
       .then(async res => {
@@ -57,13 +77,21 @@ const Login = () => {
         navigaiton.navigate('/');
       })
       .catch(e => {
+        console.log(e);
+
         Alert.alert('Не уадлось войти', 'При попытке входа произошла ошибка');
+      })
+      .finally(() => {
+        setLoading(false);
       });
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.wrapper}>
+      <KeyboardAvoidingView
+        style={styles.wrapper}
+        behavior={Platform.OS === 'android' ? 'height' : 'padding'}
+      >
         <View>
           <Text style={styles.title}>Регистрация</Text>
           <View style={{ alignItems: 'center', justifyContent: 'center' }}>
@@ -78,9 +106,9 @@ const Login = () => {
             keyboardType="default"
             icon={<ProfileIcon color={'rgba(0,0,0,0.6)'} />}
             marginBottom={19}
-            value={email}
-            onChangeText={setEmail}
-            onBlur={() => setTouched({ ...touched, email: true })}
+            value={name}
+            onChangeText={setName}
+            onBlur={() => setTouched({ ...touched, name: true })}
           />
 
           {errors.name && touched.name ? (
@@ -118,6 +146,20 @@ const Login = () => {
             </Text>
           ) : null}
 
+          <Select
+            value={role}
+            setValue={setRole}
+            placeholder={'Выберите роль...'}
+            items={roles}
+          />
+
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 20 }}>
+            <CheckBox />
+            <Text style={{ color: 'rgba(0,0,0,0.6)', fontWeight: 400 }}>
+              Я соглашаюсь с условиями политики конфиденциальности
+            </Text>
+          </View>
+
           <View
             style={{
               flexDirection: 'row',
@@ -133,9 +175,9 @@ const Login = () => {
             </Link>
           </View>
 
-          <Button onPress={onLogin}>Продолжить</Button>
+          <Button onPress={onRegister}>Продолжить</Button>
         </View>
-      </View>
+      </KeyboardAvoidingView>
       <Text
         style={{
           position: 'absolute',
@@ -164,9 +206,11 @@ const styles = StyleSheet.create({
 
   wrapper: {
     width: Dimensions.get('screen').width - 16,
+    height: 628,
     backgroundColor: '#fff',
+
     paddingTop: 33,
-    paddingBottom: 30,
+    paddingBottom: 26,
     paddingHorizontal: 24,
     borderRadius: 19,
   },
@@ -188,4 +232,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Login;
+export default Register;

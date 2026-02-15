@@ -32,28 +32,7 @@ const Login = () => {
 
   const navigaiton = useNavigation();
 
-  const validateEmail = email => {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(email.toLowerCase());
-  };
 
-  // useEffect(() => {
-  //   if (password.length < 4) {
-  //     console.log('password < 4');
-
-  //     setErrors(prev => ({ ...prev, password: true }));
-  //   } else {
-  //     console.log('password >= 4');
-
-  //     setErrors(prev => ({ ...prev, password: false }));
-  //   }
-
-  //   if (!validateEmail(email)) {
-  //     setErrors(prev => ({ ...prev, email: true }));
-  //   } else {
-  //     setErrors(prev => ({ ...prev, email: false }));
-  //   }
-  // }, [password, email]);
 
   const onLogin = async () => {
     await api
